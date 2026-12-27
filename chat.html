@@ -14,6 +14,7 @@
     --glass: .55;
     --gap: 8px;
     --radius: 16px;
+    --emote: 1.75em;
   }
   html, body {
     margin: 0;
@@ -45,6 +46,21 @@
             mask-image: linear-gradient(to bottom, transparent 0, #000 72px);
   }
   #chat.left { align-items: flex-start; }
+
+  /* Общий фон виджета (включается, если в ссылке есть bg=RRGGBBAA) */
+  #chat.with-bg {
+    background: var(--widget-bg);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  /* При включённом общем фоне карточки становятся прозрачными */
+  #chat.with-bg .card {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 
   .msg { max-width: min(var(--w), 100%); flex: none; will-change: transform; }
 
@@ -106,7 +122,7 @@
   .em img {
     grid-area: 1 / 1;
     place-self: center;
-    height: 1.75em;
+    height: var(--emote);
     width: auto;
   }
 
@@ -132,14 +148,25 @@
     const v = parseFloat(P.get(k));
     return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : d;
   };
+  const parseBg = raw => {
+    if (!raw || !/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(raw)) return null;
+    const r = parseInt(raw.slice(0, 2), 16);
+    const g = parseInt(raw.slice(2, 4), 16);
+    const b = parseInt(raw.slice(4, 6), 16);
+    const a = raw.length === 8 ? parseInt(raw.slice(6, 8), 16) / 255 : 1;
+    return { r, g, b, a };
+  };
   const CFG = {
     channel: (P.get("channel") || "").trim().toLowerCase().replace(/^#/, ""),
     anim: ["rise", "fade", "slide", "pop", "none"].includes(P.get("anim")) ? P.get("anim") : "rise",
-    life: num("life", 0, 0, 3600),          // секунды, 0 = бесконечно
+    life: num("life", 0, 0, 3600),
     max: Math.round(num("max", 10, 1, 50)),
     size: num("size", 18, 10, 48),
     width: num("width", 400, 200, 1200),
-    glass: num("glass", 55, 0, 100) / 100,   // плотность стекла
+    gap: num("gap", 8, 0, 40),
+    emote: num("emote", 1.75, 1.2, 3),
+    glass: num("glass", 55, 0, 100) / 100,
+    bg: parseBg(P.get("bg")),
     badges: P.get("badges") !== "0",
     align: P.get("align") === "left" ? "left" : "right",
     bots: new Set((P.has("bots") ? P.get("bots") : DEFAULT_BOTS.join(","))
@@ -150,10 +177,17 @@
   const root = document.documentElement.style;
   root.setProperty("--size", CFG.size + "px");
   root.setProperty("--w", CFG.width + "px");
+  root.setProperty("--gap", CFG.gap + "px");
+  root.setProperty("--emote", CFG.emote + "em");
   root.setProperty("--glass", CFG.glass);
 
   const list = document.getElementById("chat");
   if (CFG.align === "left") list.classList.add("left");
+  if (CFG.bg) {
+    const { r, g, b, a } = CFG.bg;
+    root.setProperty("--widget-bg", `rgba(${r},${g},${b},${a})`);
+    list.classList.add("with-bg");
+  }
 
   /* ---------- Анимации ---------- */
   const MOVE_MS = 420;
@@ -174,7 +208,6 @@
     none:  null
   };
 
-  // FLIP: запоминаем, где элементы были видны, меняем DOM и плавно доводим их до новых мест
   function flip(mutate) {
     const before = new Map();
     for (const el of list.children) before.set(el, el.getBoundingClientRect().top);
@@ -212,13 +245,12 @@
   }
 
   /* ---------- Эмодзи сторонних сервисов ---------- */
-  const emotes = new Map(); // code -> { url, zw }
+  const emotes = new Map();
   const store = { ffzG: [], bttvG: [], stvG: [], ffzC: [], bttvC: [], stvC: [] };
   const BTTV_ZW = new Set(["SoSnowy", "IceCold", "SantaHat", "TopHat", "ReinDeer", "CandyCane", "cvMask", "cvHazmat"]);
 
   function rebuildEmotes() {
     emotes.clear();
-    // Приоритет: эмодзи канала важнее глобальных, 7TV > BTTV > FFZ
     for (const k of ["ffzG", "bttvG", "stvG", "ffzC", "bttvC", "stvC"])
       for (const e of store[k]) emotes.set(e.code, e);
   }
@@ -270,7 +302,6 @@
     "#2E8B57", "#DAA520", "#D2691E", "#5F9EA0", "#1E90FF", "#FF69B4", "#8A2BE2", "#00FF7F"];
   const colorCache = new Map();
 
-  // Цвет ника берётся из Twitch; слишком тёмные цвета слегка осветляем, иначе на тёмном стекле их не прочитать
   function readable(hex) {
     if (colorCache.has(hex)) return colorCache.get(hex);
     let [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -306,7 +337,6 @@
     img.src = url;
     img.alt = code;
     img.decoding = "async";
-    // Если картинка эмодзи не загрузилась, показываем его название текстом, а не битую иконку
     img.onerror = () => {
       const wrap = img.parentNode;
       img.remove();
@@ -317,7 +347,7 @@
 
   function renderText(text, emotesTag) {
     const frag = document.createDocumentFragment();
-    const chars = Array.from(text); // позиции Twitch-эмодзи считаются в символах, а не в UTF-16
+    const chars = Array.from(text);
     const twitch = [];
     if (emotesTag) {
       for (const group of emotesTag.split("/")) {
@@ -331,8 +361,8 @@
       twitch.sort((a, b) => a.s - b.s);
     }
 
-    let lastEmote = null;   // последний эмодзи — к нему цепляются zero-width
-    let lastSpace = null;   // пробел перед zero-width убираем, чтобы слой лёг ровно
+    let lastEmote = null;
+    let lastSpace = null;
 
     const pushWords = str => {
       for (const part of str.split(/(\s+)/)) {
@@ -419,7 +449,7 @@
     return msg;
   }
 
-  /* ---------- Twitch IRC (анонимно, без входа) ---------- */
+  /* ---------- Twitch IRC ---------- */
   function unescapeTag(v) {
     return v.replace(/\\(.)/g, (_, c) => ({ s: " ", ":": ";", "\\": "\\", r: "\r", n: "\n" }[c] ?? c));
   }
