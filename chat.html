@@ -40,7 +40,6 @@
     flex-direction: column;
     justify-content: flex-end;
     align-items: flex-end;
-    gap: var(--gap);
     overflow: hidden;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 72px);
             mask-image: linear-gradient(to bottom, transparent 0, #000 72px);
@@ -53,7 +52,6 @@
     border-radius: var(--radius);
     padding: 16px;
   }
-  /* При включённом общем фоне карточки становятся прозрачными */
   #chat.with-bg .card {
     background: transparent;
     border-color: transparent;
@@ -62,13 +60,19 @@
     -webkit-backdrop-filter: none;
   }
 
-  .msg { max-width: min(var(--w), 100%); flex: none; will-change: transform; }
+  .msg {
+    max-width: min(var(--w), 100%);
+    flex: none;
+    will-change: transform;
+    margin-top: calc(var(--gap) - .36em);
+  }
+  .msg:first-child { margin-top: 0; }
 
   /* Стекло. Браузерный источник OBS не умеет размывать то, что под ним в сцене,
      поэтому эффект собран из тонировки, блика и тонкой рамки. */
   .card {
     position: relative;
-    padding: .5em .8em .55em;
+    padding: .18em .8em .2em;
     border-radius: var(--radius);
     line-height: 1.4;
     overflow-wrap: anywhere;
