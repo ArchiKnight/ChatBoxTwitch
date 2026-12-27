@@ -48,7 +48,7 @@
   /* Общий фон виджета (включается, если в ссылке есть bg=RRGGBBAA) */
   #chat.with-bg {
     background: var(--widget-bg);
-    border-radius: var(--radius);
+    border-radius: 0;
     padding: var(--pad);
   }
   #chat.with-bg .card {
@@ -71,7 +71,7 @@
      поэтому эффект собран из тонировки, блика и тонкой рамки. */
   .card {
     position: relative;
-    padding: .18em .8em .2em;
+    padding: .18em calc(.25em + var(--pad) * .4) .2em;
     border-radius: var(--radius);
     line-height: 1.4;
     overflow-wrap: anywhere;
