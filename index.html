@@ -85,6 +85,15 @@
 
   input[type=range] { width: 100%; accent-color: var(--accent); }
   input[type=range]:disabled { opacity: .35; }
+  input[type=color] {
+    -webkit-appearance: none; appearance: none;
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 4px; background: var(--field); cursor: pointer;
+    width: 52px; height: 44px; flex: none;
+  }
+  input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+  input[type=color]::-webkit-color-swatch { border: 0; border-radius: 8px; }
+  input[type=color]::-moz-color-swatch { border: 0; border-radius: 8px; }
 
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .seg { display: flex; background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
@@ -140,6 +149,7 @@
     position: absolute; top: 14px; left: 16px;
     font: 500 11px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase;
     color: rgba(255,255,255,.7); background: rgba(0,0,0,.35); padding: 5px 9px; border-radius: 999px;
+    z-index: 2;
   }
   .preview iframe {
     position: absolute; top: 0; bottom: 0; right: 0;
@@ -202,9 +212,29 @@
       </label>
     </div>
 
+    <div class="row2">
+      <label class="f">
+        <span class="lbl"><span data-t="gap"></span><span class="val" id="gapV"></span></span>
+        <input type="range" id="gap" min="0" max="40" step="1">
+      </label>
+      <label class="f">
+        <span class="lbl"><span data-t="emote"></span><span class="val" id="emoteV"></span></span>
+        <input type="range" id="emote" min="1.2" max="3" step="0.05">
+      </label>
+    </div>
+
     <label class="f">
       <span class="lbl"><span data-t="transp"></span><span class="val" id="transpV"></span></span>
       <input type="range" id="transp" min="0" max="100" step="1">
+    </label>
+
+    <label class="f">
+      <span class="lbl"><span data-t="bg"></span></span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="color" id="bgColor">
+        <input type="range" id="bgAlpha" min="0" max="100" step="1" style="flex:1">
+        <span class="val" id="bgAlphaV" style="min-width:38px;text-align:right"></span>
+      </div>
     </label>
 
     <div class="f" style="display:flex;flex-direction:column;gap:8px">
@@ -243,7 +273,8 @@
   const DEFAULT_BOTS = "nightbot, streamelements, streamlabs, moobot, fossabot, wizebot, sery_bot, soundalerts, kofistreambot, botrixoficial, streamholics, pokemoncommunitygame, own3d";
   const DEFAULTS = {
     channel: "", anim: "rise", expire: false, life: 30, max: 10,
-    size: 18, width: 400, transp: 45, align: "right", badges: true, bots: DEFAULT_BOTS
+    size: 18, width: 400, transp: 45, align: "right", badges: true, bots: DEFAULT_BOTS,
+    gap: 8, emote: 1.75, bgColor: "#26221f", bgAlpha: 55
   };
 
   const I18N = {
@@ -264,7 +295,10 @@
       max: "Сообщений на экране",
       size: "Шрифт",
       width: "Ширина",
-      transp: "Прозрачность фона",
+      gap: "Отступ между сообщениями",
+      emote: "Размер смайликов",
+      transp: "Прозрачность фона карточек",
+      bg: "Фон виджета",
       align: "Прижать к краю",
       left: "Слева",
       right: "Справа",
@@ -293,7 +327,10 @@
       max: "Messages on screen",
       size: "Font",
       width: "Width",
-      transp: "Background transparency",
+      gap: "Gap between messages",
+      emote: "Emote size",
+      transp: "Card background transparency",
+      bg: "Widget background",
       align: "Stick to side",
       left: "Left",
       right: "Right",
@@ -334,7 +371,11 @@
     $("max").value = S.max;
     $("size").value = S.size;
     $("width").value = S.width;
+    $("gap").value = S.gap;
+    $("emote").value = S.emote;
     $("transp").value = S.transp;
+    $("bgColor").value = S.bgColor;
+    $("bgAlpha").value = S.bgAlpha;
     $("badges").checked = S.badges;
     $("bots").value = S.bots;
   }
@@ -347,7 +388,11 @@
     S.max = +$("max").value;
     S.size = +$("size").value;
     S.width = +$("width").value;
+    S.gap = +$("gap").value;
+    S.emote = +$("emote").value;
     S.transp = +$("transp").value;
+    S.bgColor = $("bgColor").value;
+    S.bgAlpha = +$("bgAlpha").value;
     S.badges = $("badges").checked;
     S.bots = $("bots").value;
   }
@@ -360,7 +405,12 @@
     p.set("max", S.max);
     p.set("size", S.size);
     p.set("width", S.width);
+    p.set("gap", S.gap);
+    p.set("emote", S.emote);
     p.set("glass", 100 - S.transp);
+    const hex = S.bgColor.replace("#", "");
+    const a = Math.max(0, Math.min(255, Math.round(S.bgAlpha * 2.55))).toString(16).padStart(2, "0");
+    p.set("bg", hex + a);
     p.set("align", S.align);
     if (!S.badges) p.set("badges", "0");
     const bots = S.bots.split(",").map(s => s.trim().toLowerCase()).filter(Boolean).join(",");
@@ -378,7 +428,10 @@
     $("maxV").textContent = S.max;
     $("sizeV").textContent = S.size + "px";
     $("widthV").textContent = S.width + "px";
+    $("gapV").textContent = S.gap + "px";
+    $("emoteV").textContent = S.emote.toFixed(2) + "em";
     $("transpV").textContent = S.transp + "%";
+    $("bgAlphaV").textContent = S.bgAlpha + "%";
     document.querySelectorAll("#align button").forEach(b => b.classList.toggle("on", b.dataset.v === S.align));
 
     $("url").textContent = S.channel ? chatUrl() : "—";
@@ -390,7 +443,6 @@
     pv.classList.toggle("left", S.align === "left");
     $("frame").style.width = Math.min(S.width + 32, pv.clientWidth || S.width + 32) + "px";
 
-    // Превью перезагружаем с задержкой, чтобы ползунки не дёргали его на каждый шаг
     const src = chatUrl() + "&demo=1";
     if (src !== lastPreview) {
       clearTimeout(previewTimer);
