@@ -223,6 +223,11 @@
     </div>
 
     <label class="f">
+      <span class="lbl"><span data-t="pad"></span><span class="val" id="padV"></span></span>
+      <input type="range" id="pad" min="0" max="40" step="1">
+    </label>
+
+    <label class="f">
       <span class="lbl"><span data-t="transp"></span><span class="val" id="transpV"></span></span>
       <input type="range" id="transp" min="0" max="100" step="1">
     </label>
@@ -273,7 +278,7 @@
   const DEFAULTS = {
     channel: "", anim: "rise", expire: false, life: 30, max: 10,
     size: 18, width: 400, transp: 45, align: "right", badges: true, bots: DEFAULT_BOTS,
-    gap: 8, emote: 1.75, bgColor: "#26221f", bgAlpha: 55
+    gap: 8, emote: 1.75, pad: 16, bgColor: "#26221f", bgAlpha: 55
   };
 
   const I18N = {
@@ -296,6 +301,7 @@
       width: "Ширина",
       gap: "Отступ между сообщениями",
       emote: "Размер смайликов",
+      pad: "Отступы по краям виджета",
       transp: "Прозрачность фона карточек",
       bg: "Фон виджета",
       align: "Прижать к краю",
@@ -328,6 +334,7 @@
       width: "Width",
       gap: "Gap between messages",
       emote: "Emote size",
+      pad: "Widget padding",
       transp: "Card background transparency",
       bg: "Widget background",
       align: "Stick to side",
@@ -372,6 +379,7 @@
     $("width").value = S.width;
     $("gap").value = S.gap;
     $("emote").value = S.emote;
+    $("pad").value = S.pad;
     $("transp").value = S.transp;
     $("bgColor").value = S.bgColor;
     $("bgAlpha").value = S.bgAlpha;
@@ -389,6 +397,7 @@
     S.width = +$("width").value;
     S.gap = +$("gap").value;
     S.emote = +$("emote").value;
+    S.pad = +$("pad").value;
     S.transp = +$("transp").value;
     S.bgColor = $("bgColor").value;
     S.bgAlpha = +$("bgAlpha").value;
@@ -406,6 +415,7 @@
     p.set("width", S.width);
     p.set("gap", S.gap);
     p.set("emote", S.emote);
+    p.set("pad", S.pad);
     p.set("glass", 100 - S.transp);
     const hex = S.bgColor.replace("#", "");
     const a = Math.max(0, Math.min(255, Math.round(S.bgAlpha * 2.55))).toString(16).padStart(2, "0");
@@ -429,6 +439,7 @@
     $("widthV").textContent = S.width + "px";
     $("gapV").textContent = S.gap + "px";
     $("emoteV").textContent = S.emote.toFixed(2) + "em";
+    $("padV").textContent = S.pad + "px";
     $("transpV").textContent = S.transp + "%";
     $("bgAlphaV").textContent = S.bgAlpha + "%";
     document.querySelectorAll("#align button").forEach(b => b.classList.toggle("on", b.dataset.v === S.align));
