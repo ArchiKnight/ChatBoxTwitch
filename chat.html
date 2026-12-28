@@ -32,29 +32,36 @@
   .diag {
     position: absolute;
     left: 50%;
-    top: 50%;
-    /* наклон -25° внутри полосы 800x300, масштаб чтобы точно влезть */
-    transform: translate(-50%, -50%) rotate(-15deg) scale(0.6);
+    top: 55%;
+    transform: translate(-50%, -50%) rotate(-12deg) scale(1.2);
     transform-origin: center center;
     white-space: nowrap;
+    text-align: center;
     font-family: "Arial Black", "Impact", sans-serif;
     font-weight: 900;
     font-size: 56px;
-    line-height: 1;
+    line-height: 1.05;
     color: #ff0000;
     text-shadow:
-      
-      2px 2px 0 #000,
-      -2px -2px 0 #000;
+      4px 4px 0 #000,
+      -2px -2px 0 #000,
+      0 0 12px rgba(0,0,0,0.9),
+      0 0 25px rgba(0,0,0,0.7);
     letter-spacing: 2px;
     user-select: none;
+  }
+  .diag span {
+    display: block;
   }
 </style>
 </head>
 <body>
   <div class="wrap">
     <div class="band">
-      <div class="diag">ЗАМЕНИ ССЫЛКУ! ОНА В ЛС ТГ!!!</div>
+      <div class="diag">
+        <span>ЗАМЕНИ ССЫЛКУ!</span>
+        <span>ОНА В ЛС ТГ!!!</span>
+      </div>
     </div>
   </div>
 </body>
