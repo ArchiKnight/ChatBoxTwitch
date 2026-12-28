@@ -10,15 +10,16 @@
     width: 800px;
     height: 600px;
     overflow: hidden;
-    background: #000;
+    background: transparent;
   }
   .wrap {
     position: relative;
     width: 800px;
     height: 600px;
     overflow: hidden;
+    background: transparent;
   }
-  /* текстовая полоса: нижние 300px (от 300 до 600) */
+  /* нижняя часть окна: 800 x 300 (от y=300 до y=600) */
   .band {
     position: absolute;
     left: 0;
@@ -26,18 +27,19 @@
     width: 800px;
     height: 300px;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    background: transparent;
   }
   .diag {
-    /* диагональная надпись, повёрнутая на -45° (снизу-слева вверх-вправо) */
-    transform: rotate(-45deg);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    /* диагональ именно этой нижней полосы 800x300 */
+    transform: translate(-50%, -50%) rotate(-45deg);
     transform-origin: center center;
     white-space: nowrap;
     font-family: "Arial Black", "Impact", sans-serif;
     font-weight: 900;
-    font-size: 72px;
+    font-size: 56px;
     line-height: 1;
     color: #ff0000;
     text-shadow:
